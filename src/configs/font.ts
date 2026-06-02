@@ -4,7 +4,7 @@ export const FONTS = [
   { label: '思源宋体', value: 'SourceHanSerif' },
   { label: '文鼎PL楷体', value: 'WenDingPLKaiTi' },
   { label: '文鼎PL宋体', value: 'WenDingPLSongTi' },
-  { label: '朱雀仿宋', value: 'ZhuqueFangSong' },
+  { label: '朱雀仿宋', value: 'ZhuQueFangSong' },
   { label: '霞鹜文楷', value: 'LXGWWenKai' },
   { label: '阿里巴巴普惠体', value: 'AlibabaPuHuiTi' },
   { label: 'MiSans', value: 'MiSans' },

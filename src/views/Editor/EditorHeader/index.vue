@@ -1,100 +1,69 @@
 <template>
   <div class="editor-header">
     <div class="left">
-      <Popover trigger="click" placement="bottom-start" v-model:value="mainMenuVisible">
-        <template #content>
-          <div class="main-menu">
-            <div class="ai-menu" @click="openAIPPTDialog(); mainMenuVisible = false">
-              <div class="icon"><i-custom:click /></div>
-              <div class="aippt-content">
-                <div class="aippt"><span>AIPPT</span></div>
-                <div class="aippt-subtitle">输入一句话，智能生成演示文稿</div>
-              </div>
-            </div>
-          </div>
-          <Divider :margin="10" />
-          <div class="import-section">
-            <div class="import-label">导入文件</div>
-            <div class="import-grid">
-              <FileInput class="import-block" accept="application/vnd.openxmlformats-officedocument.presentationml.presentation" @change="files => {
-                importPPTXFile(files)
-                mainMenuVisible = false
-              }">
-                <span class="icon"><i-custom:file-ppt /></span>
-                <span class="label">PPTX</span>
-                <span class="sub-label">（仅供测试）</span>
-              </FileInput>
-              <FileInput class="import-block" accept=".json" @change="files => {
-                importJSON(files)
-                mainMenuVisible = false
-              }">
-                <span class="icon"><i-custom:file-jpg /></span>
-                <span class="label">JSON</span>
-                <span class="sub-label">（仅供测试）</span>
-              </FileInput>
-              <FileInput class="import-block" accept=".pptist" @change="files => {
-                importSpecificFile(files)
-                mainMenuVisible = false
-              }">
-                <span class="icon"><i-custom:file-pptist /></span>
-                <span class="label">PPTIST</span>
-                <span class="sub-label">（专属格式）</span>
-              </FileInput>
-            </div>
-          </div>
-          <Divider :margin="10" />
-          <PopoverMenuItem class="popover-menu-item" @click="setDialogForExport('pptx')"><i-icon-park-outline:download class="icon" /> 导出文件</PopoverMenuItem>
-          <Divider :margin="10" />
-          <PopoverMenuItem class="popover-menu-item" @click="resetSlides(); mainMenuVisible = false"><i-icon-park-outline:refresh class="icon" /> 重置幻灯片</PopoverMenuItem>
-          <PopoverMenuItem class="popover-menu-item" @click="openMarkupPanel(); mainMenuVisible = false"><i-icon-park-outline:mark class="icon" /> 幻灯片类型标注</PopoverMenuItem>
-          <PopoverMenuItem class="popover-menu-item" @click="mainMenuVisible = false; hotkeyDrawerVisible = true"><i-icon-park-outline:command class="icon" /> 快捷操作</PopoverMenuItem>
-          <PopoverMenuItem class="popover-menu-item" @click="goLink('https://github.com/pipipi-pikachu/PPTist/issues')"><i-icon-park-outline:comment class="icon" /> 意见反馈</PopoverMenuItem>
-          <PopoverMenuItem class="popover-menu-item" @click="goLink('https://github.com/pipipi-pikachu/PPTist/blob/master/doc/Q&A.md')"><i-icon-park-outline:helpcenter class="icon" /> 常见问题</PopoverMenuItem>
-          <Divider :margin="10" />
-          <div class="statement">注：本站仅作测试/演示，不提供任何形式的服务</div>
-        </template>
-        <div class="menu-item"><i-icon-park-outline:hamburger-button class="icon" /></div>
-      </Popover>
-
       <div class="title">
-        <Input 
-          class="title-input" 
+        <Input
+          class="title-input"
           ref="titleInputRef"
-          v-model:value="titleValue" 
-          @blur="handleUpdateTitle()" 
-          v-if="editingTitle" 
+          v-model:value="titleValue"
+          @blur="handleUpdateTitle()"
+          v-if="editingTitle"
         ></Input>
-        <div 
-          class="title-text"
-          @click="startEditTitle()"
-          :title="title"
-          v-else
-        >{{ title }}</div>
+        <div class="title-text" @click="startEditTitle()" :title="title" v-else>
+          {{ title }}
+        </div>
       </div>
     </div>
 
     <div class="right">
       <div class="group-menu-item">
-        <div class="menu-item" v-tooltip="'幻灯片放映（F5）'" @click="enterScreening()">
+        <div
+          class="menu-item"
+          v-tooltip="'幻灯片放映（F5）'"
+          @click="enterScreening()"
+        >
           <i-icon-park-outline:ppt class="icon" />
         </div>
         <Popover trigger="click" center>
           <template #content>
-            <PopoverMenuItem class="popover-menu-item" @click="enterScreeningFromStart()"><i-icon-park-outline:slide-two class="icon" /> 从头开始</PopoverMenuItem>
-            <PopoverMenuItem class="popover-menu-item" @click="enterScreening()"><i-icon-park-outline:ppt class="icon" /> 从当前页开始</PopoverMenuItem>
+            <PopoverMenuItem
+              class="popover-menu-item"
+              @click="enterScreeningFromStart()"
+              ><i-icon-park-outline:slide-two class="icon" />
+              从头开始</PopoverMenuItem
+            >
+            <PopoverMenuItem class="popover-menu-item" @click="enterScreening()"
+              ><i-icon-park-outline:ppt class="icon" />
+              从当前页开始</PopoverMenuItem
+            >
           </template>
-          <div class="arrow-btn"><i-icon-park-outline:down class="arrow" /></div>
+          <div class="arrow-btn">
+            <i-icon-park-outline:down class="arrow" />
+          </div>
         </Popover>
       </div>
-      <div class="menu-item" v-tooltip="'AI生成PPT'" @click="openAIPPTDialog(); mainMenuVisible = false">
-        <span class="text ai">AI</span>
-      </div>
-      <div class="menu-item" v-tooltip="'导出'" @click="setDialogForExport('pptx')">
+
+      <el-button type="success" @click="onSave">
+        <FileInput
+          accept="application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          @change="
+            (files) => {
+              importPPTXFile(files);
+              mainMenuVisible = false;
+            }
+          "
+        >
+          <div class="fck-import">导入pptx文件</div>
+        </FileInput>
+      </el-button>
+      <!-- <div
+        class="menu-item"
+        v-tooltip="'导出'"
+        @click="setDialogForExport('pptx')"
+      >
         <i-icon-park-outline:download class="icon" />
-      </div>
-      <a class="github-link" v-tooltip="'Copyright © 2020-PRESENT pipipi-pikachu'" href="https://github.com/pipipi-pikachu/PPTist" target="_blank">
-        <div class="menu-item"><i-icon-park-outline:github class="icon" /></div>
-      </a>
+      </div> -->
+      <el-button type="primary" @click="onSave">保存</el-button>
     </div>
 
     <Drawer
@@ -111,64 +80,91 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, ref, useTemplateRef } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useMainStore, useSlidesStore } from '@/store'
-import useScreening from '@/hooks/useScreening'
-import useImport from '@/hooks/useImport'
-import useSlideHandler from '@/hooks/useSlideHandler'
-import type { DialogForExportTypes } from '@/types/export'
+import { nextTick, ref, useTemplateRef } from "vue";
+import { storeToRefs } from "pinia";
+import { useMainStore, useSlidesStore } from "@/store";
+import useScreening from "@/hooks/useScreening";
+import useImport from "@/hooks/useImport";
+import type { DialogForExportTypes } from "@/types/export";
 
-import HotkeyDoc from './HotkeyDoc.vue'
-import FileInput from '@/components/FileInput.vue'
-import FullscreenSpin from '@/components/FullscreenSpin.vue'
-import Drawer from '@/components/Drawer.vue'
-import Input from '@/components/Input.vue'
-import Popover from '@/components/Popover.vue'
-import PopoverMenuItem from '@/components/PopoverMenuItem.vue'
-import Divider from '@/components/Divider.vue'
+import HotkeyDoc from "./HotkeyDoc.vue";
+import FileInput from "@/components/FileInput.vue";
+import FullscreenSpin from "@/components/FullscreenSpin.vue";
+import Drawer from "@/components/Drawer.vue";
+import Input from "@/components/Input.vue";
+import Popover from "@/components/Popover.vue";
+import PopoverMenuItem from "@/components/PopoverMenuItem.vue";
+import useUploadFirstPpt from "@/hooks/useUploadFirstPpt.js";
+import { base64ToFile } from "@/utils/baseUtils.js";
+import { apiCommon } from "@/api/apiServer/index.js";
+import useQuery from "@/hooks/useQuery.js";
+import message from "@/utils/message.js";
+import { savePPTtoS3 } from "@/utils/SaveUtils.js";
 
-const mainStore = useMainStore()
-const slidesStore = useSlidesStore()
-const { title } = storeToRefs(slidesStore)
-const { enterScreening, enterScreeningFromStart } = useScreening()
-const { importSpecificFile, importPPTXFile, importJSON, exporting } = useImport()
-const { resetSlides } = useSlideHandler()
+const mainStore = useMainStore();
+const slidesStore = useSlidesStore();
+const { title, slides } = storeToRefs(slidesStore);
+const { enterScreening, enterScreeningFromStart } = useScreening();
+const { importSpecificFile, importPPTXFile, importJSON, exporting } =
+  useImport();
+const { getFirstPPT } = useUploadFirstPpt();
+const { id: courseId } = useQuery<{ id: string }>();
 
-const mainMenuVisible = ref(false)
-const hotkeyDrawerVisible = ref(false)
-const editingTitle = ref(false)
-const titleValue = ref('')
-const titleInputRef = useTemplateRef<InstanceType<typeof Input>>('titleInputRef')
+const mainMenuVisible = ref(false);
+const hotkeyDrawerVisible = ref(false);
+const editingTitle = ref(false);
+const titleValue = ref("");
+const titleInputRef =
+  useTemplateRef<InstanceType<typeof Input>>("titleInputRef");
 
 const startEditTitle = () => {
-  titleValue.value = title.value
-  editingTitle.value = true
-  nextTick(() => titleInputRef.value?.focus())
-}
+  titleValue.value = title.value;
+  editingTitle.value = true;
+  nextTick(() => titleInputRef.value?.focus());
+};
 
 const handleUpdateTitle = () => {
-  slidesStore.setTitle(titleValue.value)
-  editingTitle.value = false
-}
+  slidesStore.setTitle(titleValue.value);
+  editingTitle.value = false;
+};
 
 const goLink = (url: string) => {
-  window.open(url)
-  mainMenuVisible.value = false
-}
+  window.open(url);
+  mainMenuVisible.value = false;
+};
 
 const setDialogForExport = (type: DialogForExportTypes) => {
-  mainStore.setDialogForExport(type)
-  mainMenuVisible.value = false
-}
+  mainStore.setDialogForExport(type);
+  mainMenuVisible.value = false;
+};
 
-const openMarkupPanel = () => {
-  mainStore.setMarkupPanelState(true)
-}
+const onSave = async () => {
+  const content = JSON.stringify(slides.value);
+  const hasIfr = slides.value[0].elements.some(
+    (ele: any) => ele.type === "iframe"
+  );
+  console.log(hasIfr);
+  let cover_url = "";
+  const base64String = await getFirstPPT();
+  console.log("base64String >>> ", base64String);
+  const file = base64ToFile(base64String, "cover_url.png");
+  console.log("file >>> ", file);
+  const resp = await apiCommon.uploadFile(file);
+  if (resp.code === 200) {
+    cover_url = resp.data.full_path;
+  }
 
-const openAIPPTDialog = () => {
-  mainStore.setAIPPTDialogState(true)
-}
+  if (!courseId) {
+    return message.error("课程ID不存在");
+  }
+  console.log("asdw", content);
+
+  try {
+    savePPTtoS3(+courseId, content, cover_url);
+  } catch (error) {
+    console.log(error);
+  }
+};
 </script>
 
 <style lang="scss" scoped>
@@ -180,7 +176,8 @@ const openAIPPTDialog = () => {
   justify-content: space-between;
   padding: 0 5px;
 }
-.left, .right {
+.left,
+.right {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -289,9 +286,9 @@ const openAIPPTDialog = () => {
     padding: 12px 8px;
     border-radius: $borderRadius;
     border: 1px solid $borderColor;
-    transition: background-color .2s;
+    transition: background-color 0.2s;
     cursor: pointer;
-  
+
     &:hover {
       background-color: #f1f1f1;
     }

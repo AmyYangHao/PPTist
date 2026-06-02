@@ -4,6 +4,6 @@ $fonts: 'SourceHanSans', 'SourceHanSerif', 'WenDingPLSongTi', 'AlibabaPuHuiTi', 
   @font-face {
     font-display: swap;
     font-family: $font;
-    src: url('../fonts/#{$font}.woff2') format('woff2');
+    src: url('@/assets/fonts/#{$font}.woff2') format('woff2');
   }
 }

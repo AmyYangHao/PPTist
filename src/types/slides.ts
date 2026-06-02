@@ -32,6 +32,7 @@ export const enum ElementTypes {
   LATEX = 'latex',
   VIDEO = 'video',
   AUDIO = 'audio',
+  FRAME = 'iframe',
 }
 
 /**
@@ -105,7 +106,7 @@ export interface PPTElementLink {
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 
-export type TextAlignVertical = 'top' | 'middle' | 'bottom' 
+export type TextAlignVertical = 'top' | 'middle' | 'bottom'
 
 
 /**
@@ -389,7 +390,7 @@ export interface PPTShapeElement extends PPTBaseElement {
 }
 
 
-export type LinePoint = '' | 'arrow' | 'dot' 
+export type LinePoint = '' | 'arrow' | 'dot'
 export type Broken2LineDirection = 'horizontal' | 'vertical'
 
 /**
@@ -659,8 +660,19 @@ export interface PPTAudioElement extends PPTBaseElement {
   ext?: string
 }
 
+/**
+ * iframe框架元素
+ * 
+ * type: 元素类型（frame）
+ * 
+ * src: iframe地址
+ */
+export interface PPTFrameElement extends PPTBaseElement {
+  type: 'iframe'
+  src: string
+}
 
-export type PPTElement = PPTTextElement | PPTImageElement | PPTShapeElement | PPTLineElement | PPTChartElement | PPTTableElement | PPTLatexElement | PPTVideoElement | PPTAudioElement
+export type PPTElement = PPTTextElement | PPTImageElement | PPTShapeElement | PPTLineElement | PPTChartElement | PPTTableElement | PPTLatexElement | PPTVideoElement | PPTAudioElement | PPTFrameElement
 
 export type AnimationType = 'in' | 'out' | 'attention'
 export type AnimationTrigger = 'click' | 'meantime' | 'auto'

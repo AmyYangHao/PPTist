@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { parse, type Shape, type Element, type ChartItem, type BaseElement } from 'pptxtojson'
+// import { parse, type Shape, type Element, type ChartItem, type BaseElement } from 'pptxtojson'
+import { parse, type Shape, type Element, type ChartItem, type BaseElement } from '@/components/xzpptxtojosn'
 import { nanoid } from 'nanoid'
 import tinycolor from 'tinycolor2'
 import { useSlidesStore } from '@/store'
@@ -26,6 +27,7 @@ import type {
   ChartOptions,
   Gradient,
 } from '@/types/slides'
+import { apiCommon } from '@/api/apiServer'
 
 const vAlignMap: Record<string, TextAlignVertical> = {
   'mid': 'middle',
@@ -394,46 +396,46 @@ export default () => {
 
   const rotateLine = (line: PPTLineElement, angleDeg: number) => {
     const { start, end } = line
-      
+
     const angleRad = angleDeg * Math.PI / 180
-    
+
     const midX = (start[0] + end[0]) / 2
     const midY = (start[1] + end[1]) / 2
-    
+
     const startTransX = start[0] - midX
     const startTransY = start[1] - midY
     const endTransX = end[0] - midX
     const endTransY = end[1] - midY
-    
+
     const cosA = Math.cos(angleRad)
     const sinA = Math.sin(angleRad)
-    
+
     const startRotX = startTransX * cosA - startTransY * sinA
     const startRotY = startTransX * sinA + startTransY * cosA
-    
+
     const endRotX = endTransX * cosA - endTransY * sinA
     const endRotY = endTransX * sinA + endTransY * cosA
-    
+
     const startNewX = startRotX + midX
     const startNewY = startRotY + midY
     const endNewX = endRotX + midX
     const endNewY = endRotY + midY
-    
+
     const beforeMinX = Math.min(start[0], end[0])
     const beforeMinY = Math.min(start[1], end[1])
-    
+
     const afterMinX = Math.min(startNewX, endNewX)
     const afterMinY = Math.min(startNewY, endNewY)
-    
+
     const startAdjustedX = startNewX - afterMinX
     const startAdjustedY = startNewY - afterMinY
     const endAdjustedX = endNewX - afterMinX
     const endAdjustedY = endNewY - afterMinY
-    
+
     const startAdjusted: [number, number] = [startAdjustedX, startAdjustedY]
     const endAdjusted: [number, number] = [endAdjustedX, endAdjustedY]
     const offset = [afterMinX - beforeMinX, afterMinY - beforeMinY]
-    
+
     return {
       start: startAdjusted,
       end: endAdjusted,
@@ -513,7 +515,7 @@ export default () => {
 
       if (axis === 'y') newElement.left = 2 * centerX - element.left - element.width
       if (axis === 'x') newElement.top = 2 * centerY - element.top - element.height
-  
+
       return newElement
     })
   }
@@ -565,12 +567,31 @@ export default () => {
 
     return { x: minX, y: minY, globalRotation }
   }
+  async function blobUrlToFile(blobUrl: string, type: string, minitype: string) {
+    const response = await fetch(blobUrl)
+    const blob = await response.blob()
 
+    // 提取文件名（或自定义）
+    const fileName = `xingzheai-${Date.now()}.${minitype}`
+
+    return new File([blob], fileName, { type: type })
+  }
+
+  const getFileUrl = async (el: any, type: string, minitype: string) => {
+    const file = await blobUrlToFile((el.blob || el.src), type, minitype)
+    console.log('hehe upload file', file)
+    const resp = await apiCommon.newUploadFile(file)
+    let url = ''
+    if (resp.code === 200) {
+      url = resp.data.full_path
+    }
+    return url
+  }
   // 导入PPTX文件
   const importPPTXFile = (files: FileList | File[], options?: { cover?: boolean; fixedViewport?: boolean }) => {
     const defaultOptions = {
       cover: false,
-      fixedViewport: false, 
+      fixedViewport: false,
     }
     const { cover, fixedViewport } = { ...defaultOptions, ...options }
 
@@ -583,7 +604,7 @@ export default () => {
     for (const item of SHAPE_LIST) {
       shapeList.push(...item.children)
     }
-    
+
     const reader = new FileReader()
     reader.onload = async e => {
       let json = null
@@ -605,7 +626,7 @@ export default () => {
       const height = json.size.height
 
       const aspectRatio = getAspectRatio(width, height)
-      
+
       if (fixedViewport) ratio = 1000 / width
       else slidesStore.setViewportSize(width * ratio)
 
@@ -657,7 +678,7 @@ export default () => {
           remark: item.note || '',
         }
 
-        const parseElements = (elements: Element[]) => {
+        const parseElements = async (elements: Element[]) => {
           const sortedElements = elements.sort((a, b) => a.order - b.order)
 
           for (const el of sortedElements) {
@@ -670,7 +691,7 @@ export default () => {
             el.height = el.height * ratio
             el.left = el.left * ratio
             el.top = el.top * ratio
-  
+
             if (el.type === 'text') {
               if (el.autoFit && el.autoFit.type === 'text') {
                 const fontScale = ratio * (el.autoFit.fontScale || 100) / 100
@@ -826,10 +847,11 @@ export default () => {
               })
             }
             else if (el.type === 'audio' && el.blob) {
+              const url = await getFileUrl(el, 'audio/mpeg', '.mp3')
               slide.elements.push({
                 type: 'audio',
                 id: nanoid(10),
-                src: el.blob,
+                src: url,
                 width: el.width,
                 height: el.height,
                 left: el.left,
@@ -842,10 +864,11 @@ export default () => {
               })
             }
             else if (el.type === 'video' && el.blob) {
+              const url = await getFileUrl(el, 'video/mp4', '.mp4')
               slide.elements.push({
                 type: 'video',
                 id: nanoid(10),
-                src: el.blob,
+                src: url,
                 width: el.width,
                 height: el.height,
                 left: el.left,
@@ -876,7 +899,7 @@ export default () => {
                 const fill = el.fill?.type === 'color' ? el.fill.value : ''
 
                 const metrics = getParagraphMetrics(el.content, ratio)
-                
+
                 const element: PPTShapeElement = {
                   type: 'shape',
                   id: nanoid(10),
@@ -918,15 +941,15 @@ export default () => {
                     color: el.shadow.color,
                   }
                 }
-    
+
                 if (shape) {
                   element.path = shape.path
                   element.viewBox = shape.viewBox
-    
+
                   if (shape.pathFormula) {
                     element.pathFormula = shape.pathFormula
                     element.viewBox = [el.width, el.height]
-    
+
                     const pathFormula = SHAPE_PATH_FORMULAS[shape.pathFormula]
                     if ('editable' in pathFormula && pathFormula.editable) {
                       let keypointValues = pathFormula.defaultValue
@@ -973,7 +996,7 @@ export default () => {
                           const val = el.keypoints.adj === undefined ? 0.5 : el.keypoints.adj
                           keypoint = val * 0.5
                         }
-                        if (el.shapType === 'frame') {
+                        if (el.shapType === 'iframe') {
                           const val = el.keypoints.adj1 === undefined ? 0.25 : el.keypoints.adj1
                           keypoint = val * 0.5
                         }
@@ -1031,14 +1054,14 @@ export default () => {
                     element.viewBox = [maxY * originWidth / originHeight, maxY]
                   }
                 }
-    
+
                 if (element.path && element.viewBox[0] && element.viewBox[1]) slide.elements.push(element)
               }
             }
             else if (el.type === 'table') {
               const row = el.data.length
               const col = el.data[0].length
-  
+
               const style: TableCellStyle = {
                 fontname: theme.value.fontName,
                 color: theme.value.fontColor,
@@ -1079,7 +1102,7 @@ export default () => {
                 }
                 data.push(rowCells)
               }
-  
+
               const allWidth = el.colWidths.reduce((a, b) => a + b, 0)
               const colWidths: number[] = el.colWidths.map(item => item / allWidth)
 
@@ -1095,7 +1118,7 @@ export default () => {
               const borderWidth = border?.borderWidth || 0
               const borderStyle = border?.borderType || 'solid'
               const borderColor = border?.borderColor || '#eeece1'
-  
+
               slide.elements.push({
                 type: 'table',
                 id: nanoid(10),
@@ -1118,7 +1141,7 @@ export default () => {
               let labels: string[]
               let legends: string[]
               let series: number[][]
-  
+
               if (el.chartType === 'scatterChart' || el.chartType === 'bubbleChart') {
                 labels = el.data[0].map((item, index) => `坐标${index + 1}`)
                 legends = el.data.map((item, index) => {
@@ -1136,7 +1159,7 @@ export default () => {
               }
 
               const options: ChartOptions = {}
-  
+
               let chartType: ChartType = 'bar'
 
               switch (el.chartType) {
@@ -1172,7 +1195,7 @@ export default () => {
                   break
                 default:
               }
-  
+
               slide.elements.push({
                 type: 'chart',
                 id: nanoid(10),

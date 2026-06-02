@@ -8,6 +8,7 @@ export const ELEMENT_TYPE_ZH: Record<string, string> = {
   video: '视频',
   audio: '音频',
   latex: '公式',
+  iframe: "网页"
 }
 
 export const MIN_SIZE: Record<string, number> = {

@@ -495,7 +495,7 @@ export const SHAPE_LIST: ShapeListItem[] = [
         viewBox: [200, 200],
         path: 'M0 0 L200 0 L200 200 L0 200 L0 0 Z M50 50 L50 150 L150 150 L150 50 Z',
         pathFormula: ShapePathFormulasKeys.RING_RECT,
-        pptxShapeType: 'frame',
+        pptxShapeType: 'iframe',
       },
       {
         viewBox: [200, 200],
@@ -642,7 +642,7 @@ export const SHAPE_LIST: ShapeListItem[] = [
       },
     ],
   },
-  
+
   {
     type: '箭头',
     children: [
