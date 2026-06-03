@@ -27,6 +27,7 @@ import type {
   ChartOptions,
   Gradient,
 } from '@/types/slides'
+import { loadFontsFromSlides } from '@/configs/font'
 import { apiCommon } from '@/api/apiServer'
 
 const vAlignMap: Record<string, TextAlignVertical> = {
@@ -353,6 +354,7 @@ export default () => {
           addHistorySnapshot()
         }
         else addSlidesFromData(slides)
+        loadFontsFromSlides(slides)
       }
       catch {
         message.error('无法正确读取 / 解析该文件')
@@ -386,6 +388,7 @@ export default () => {
           addHistorySnapshot()
         }
         else addSlidesFromData(slides)
+        loadFontsFromSlides(slides)
       }
       catch {
         message.error('无法正确读取 / 解析该文件')
@@ -1282,6 +1285,9 @@ export default () => {
         addHistorySnapshot()
       }
       else addSlidesFromData(slides)
+
+      // 按需加载幻灯片中使用的字体
+      loadFontsFromSlides(slides)
 
       exporting.value = false
     }

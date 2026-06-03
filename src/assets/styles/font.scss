@@ -1,6 +1,31 @@
-$fonts: 'SourceHanSans', 'SourceHanSerif', 'WenDingPLSongTi', 'AlibabaPuHuiTi', 'ZhuQueFangSong', 'LXGWWenKai', 'WenDingPLKaiTi', 'DeYiHei', 'MiSans', 'CangerXiaowanzi', 'YousheTitleBlack', 'FengguangMingrui', 'ShetuModernSquare', 'ZcoolHappy', 'ZizhiQuXiMai', 'SucaiJishiKangkang', 'SucaiJishiCoolSquare', 'TuniuRounded', 'RuiziZhenyan', 'SourceSerif4', 'Inter', 'JetBrainsMono', 'Literata', 'Roboto', 'OpenSans', 'Montserrat', 'SourceSansPro', 'Merriweather';
+// 系统中文字体：优先使用用户本地安装的字体，无则 fallback 到子集化 woff2
+// local() 用 Windows 系统中的实际字体名，确保能匹配到
+$sys-fonts: (
+  // (font-family名, local()中用的系统字体名, woff2文件名)
+  ('Microsoft YaHei', 'Microsoft YaHei', 'MicrosoftYaHei'),
+  ('SimHei', 'SimHei', 'SimHei'),
+  ('SimSun', 'SimSun', 'SimSun'),
+  ('KaiTi', 'KaiTi', 'KaiTi'),
+  ('FangSong', 'FangSong', 'FangSong'),
+  ('STKaiti', 'STKaiti', 'STKaiti'),
+  ('STSong', 'STSong', 'STSong'),
+  ('STXiHei', 'STXiHei', 'STXiHei'),
+  ('STFangSong', 'STFangSong', 'STFangSong'),
+);
 
-@each $font in $fonts {
+@each $family, $local-name, $file in $sys-fonts {
+  @font-face {
+    font-display: swap;
+    font-family: $family;
+    src: local($local-name),
+         url('@/assets/fonts/#{$file}.woff2') format('woff2');
+  }
+}
+
+// 开源免费字体：只有 woff2 文件
+$free-fonts: 'SourceHanSans', 'SourceHanSerif', 'WenDingPLSongTi', 'AlibabaPuHuiTi', 'ZhuQueFangSong', 'LXGWWenKai', 'WenDingPLKaiTi', 'DeYiHei', 'MiSans', 'CangerXiaowanzi', 'YousheTitleBlack', 'FengguangMingrui', 'ShetuModernSquare', 'ZcoolHappy', 'ZizhiQuXiMai', 'SucaiJishiKangkang', 'SucaiJishiCoolSquare', 'TuniuRounded', 'RuiziZhenyan', 'SourceSerif4', 'Inter', 'JetBrainsMono', 'Literata', 'Roboto', 'OpenSans', 'Montserrat', 'SourceSansPro', 'Merriweather';
+
+@each $font in $free-fonts {
   @font-face {
     font-display: swap;
     font-family: $font;

@@ -21,7 +21,7 @@ import { LOCALSTORAGE_KEY_DISCARDED_DB } from "@/configs/storage";
 import { deleteDiscardedDB } from "@/utils/database";
 import { isPC } from "@/utils/common";
 import api from "@/services";
-import { FONTS } from "@/configs/font";
+import { loadFontsFromSlides } from "@/configs/font";
 
 import Editor from "./views/Editor/index.vue";
 import Screen from "./views/Screen/index.vue";
@@ -41,18 +41,6 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { base64ToFile } from "./utils/baseUtils.js";
 import message from "./utils/message";
 
-function preloadFonts() {
-  FONTS.forEach((font) => {
-    if (!font.value) return;
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "font";
-    link.href = `/src/assets/fonts/${font.value}.woff2`;
-    link.type = "font/woff2";
-    link.crossOrigin = "anonymous";
-    document.head.appendChild(link);
-  });
-}
 const _isPC = isPC();
 
 const mainStore = useMainStore();
@@ -86,7 +74,6 @@ onMounted(async () => {
   // getCourseDetails(tk);
   // -- 临时代码 end
 
-  preloadFonts();
   if (isAudienceMode) {
     slidesStore.setSlides([
       {
@@ -98,6 +85,8 @@ onMounted(async () => {
   } else {
     const slides = await api.getMockData("slides");
     slidesStore.setSlides(slides);
+    // 按需加载幻灯片中使用的字体
+    loadFontsFromSlides(slides);
 
     await deleteDiscardedDB();
     snapshotStore.initSnapshotDatabase();
@@ -263,6 +252,8 @@ const getCourseDetails = async (
             const jsonStr = JSON.stringify(jsonObj);
             console.log("jsonStr  >>>>> ", jsonStr);
             slides.value = JSON.parse(jsonStr);
+            // 按需加载幻灯片中使用的字体
+            loadFontsFromSlides(slides.value);
             call?.(slides.value);
           } else {
             ElMessage.info("解析失败");
