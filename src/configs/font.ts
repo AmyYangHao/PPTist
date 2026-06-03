@@ -16,6 +16,7 @@ export enum FontCategory {
   FANTASY = 'fantasy', //装饰/艺术	-> 圆体、艺术字、可爱体
 }
 
+
 // ---- 已知字体的分类映射 ----
 // key: 字体名（可能出现在 PPT 中的各种写法）
 // value: 字体分类
@@ -106,6 +107,25 @@ const FONT_CATEGORY_MAP: Record<string, FontCategory> = {
   'Consolas': FontCategory.MONOSPACE,
   'JetBrains Mono': FontCategory.MONOSPACE,
   'JetBrainsMono': FontCategory.MONOSPACE,
+
+  // ---- FONTS 列表中 value 的映射（仅列上面没有的） ----
+  // 当编辑器从字体选择器设置字体时，fontname 存的是 FONTS.value
+  // 需要这些映射才能让 buildFontFamily() 正确生成回退链
+  'WenDingPLKaiTi': FontCategory.SERIF,
+  'WenDingPLSongTi': FontCategory.SERIF,
+  'ZhuQueFangSong': FontCategory.SERIF,
+  'AlibabaPuHuiTi': FontCategory.SANS_SERIF,
+  'DeYiHei': FontCategory.SANS_SERIF,
+  'CangerXiaowanzi': FontCategory.FANTASY,
+  'YousheTitleBlack': FontCategory.SANS_SERIF,
+  'FengguangMingrui': FontCategory.SANS_SERIF,
+  'ShetuModernSquare': FontCategory.SANS_SERIF,
+  'ZcoolHappy': FontCategory.CURSIVE,
+  'ZizhiQuXiMai': FontCategory.CURSIVE,
+  'SucaiJishiKangkang': FontCategory.CURSIVE,
+  'SucaiJishiCoolSquare': FontCategory.SANS_SERIF,
+  'TuniuRounded': FontCategory.FANTASY,
+  'RuiziZhenyan': FontCategory.SANS_SERIF,
 }
 
 // ---- 字体别名映射 ----
@@ -317,10 +337,12 @@ export const FONTS = [
 const FONT_VALUE_SET = new Set(FONTS.map(f => f.value).filter(Boolean))
 
 function extractFontValues(html: string, result: Set<string>) {
-  const matches = html.matchAll(/font-family:\s*["']?([^;"']+?)["']?\s*(?:;|")/g)
+  // 匹配 font-family: ...; 中的完整值（支持多值回退链）
+  const matches = html.matchAll(/font-family:\s*([^;]+);/g)
   for (const match of matches) {
     const familyStr = match[1]
-    const names = familyStr.split(',').map(s => s.trim().replace(/"/g, ''))
+    // 按逗号分割，去掉引号，检查每个字体名
+    const names = familyStr.split(',').map(s => s.trim().replace(/"/g, '').replace(/'/g, ''))
     for (const name of names) {
       if (FONT_VALUE_SET.has(name)) {
         result.add(name)

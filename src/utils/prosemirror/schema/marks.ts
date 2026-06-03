@@ -1,5 +1,6 @@
 import { marks } from 'prosemirror-schema-basic'
 import type { MarkSpec } from 'prosemirror-model'
+import { buildFontFamily } from '@/configs/font'
 
 const subscript: MarkSpec = {
   excludes: 'subscript',
@@ -153,14 +154,22 @@ const fontname: MarkSpec = {
     {
       style: 'font-family',
       getAttrs: fontname => {
-        return { fontname: fontname && typeof fontname === 'string' ? fontname.replace(/[\"\']/g, '') : '' }
+        if (!fontname || typeof fontname !== 'string') return { fontname: '' }
+        // 只取第一个字体名作为主字体，回退链由 toDOM 动态生成
+        // 浏览器 style.fontFamily 可能返回: "喵喵奶糖", "SucaiJishiKangkang", cursive
+        const firstName = fontname.split(',')[0].trim().replace(/["']/g, '')
+        return { fontname: firstName }
       }
     },
   ],
   toDOM: mark => {
     const { fontname } = mark.attrs
     let style = ''
-    if (fontname) style += `font-family: ${fontname};`
+    if (fontname) {
+      // 使用 buildFontFamily 生成完整的回退链（含别名 + 分类回退）
+      // fontname 只存主字体名，如 "喵喵奶糖" 或 "SucaiJishiKangkang"
+      style += `font-family: ${buildFontFamily(fontname)};`
+    }
     return ['span', { style }, 0]
   },
 }

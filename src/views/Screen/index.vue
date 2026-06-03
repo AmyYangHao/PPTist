@@ -1,8 +1,14 @@
 <template>
   <div class="pptist-screen">
     <AudienceView v-if="isAudienceMode" />
-    <BaseView :changeViewMode="changeViewMode" v-else-if="viewMode === 'base'" />
-    <PresenterView :changeViewMode="changeViewMode" v-else-if="viewMode === 'presenter'" />
+    <BaseView
+      :changeViewMode="changeViewMode"
+      v-else-if="viewMode === 'base'"
+    />
+    <PresenterView
+      :changeViewMode="changeViewMode"
+      v-else-if="viewMode === 'presenter'"
+    />
   </div>
 </template>
 
@@ -15,7 +21,8 @@ import AudienceView from './AudienceView.vue'
 import BaseView from './BaseView.vue'
 import PresenterView from './PresenterView.vue'
 
-const isAudienceMode = new URLSearchParams(window.location.search).get('mode') === 'audience'
+const isAudienceMode =
+  new URLSearchParams(window.location.search).get('mode') === 'audience'
 
 const viewMode = ref<'base' | 'presenter'>('base')
 
@@ -25,7 +32,9 @@ const changeViewMode = (mode: 'base' | 'presenter') => {
 
 const { exitScreening: _exitScreening } = useScreening()
 
-const syncChannel = !isAudienceMode ? new BroadcastChannel('pptist-audience-sync') : null
+const syncChannel = !isAudienceMode
+  ? new BroadcastChannel('pptist-audience-sync')
+  : null
 
 const exitScreening = () => {
   syncChannel?.postMessage({ type: 'EXIT' })
